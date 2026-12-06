@@ -73,7 +73,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
-                body: `Segnalazione gia presente: #${doppia.number}. Questa issue viene chiusa come doppia.`,
+                body: `Segnalazione chiusa automaticamente perche doppia: la sezione ${chiave} e gia segnalata in #${doppia.number}, ancora aperta. Per gli aggiornamenti segui quella segnalazione.`,
               });
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
@@ -85,6 +85,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 issue_number: issue.number,
+                title: titolo,
                 state: 'closed',
                 state_reason: 'not_planned',
               });
