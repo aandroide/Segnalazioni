@@ -27,7 +27,10 @@ jobs:
             }
 
             const sezione = campo('Sezione');
-            const nazione = campo('Dettaglio Nazione');
+            // La nazione vale solo per MPD (Nazioni): negli altri casi si ignora,
+            // cosi una scelta per sbaglio non cambia il titolo e il controllo doppioni.
+            const SEZIONE_NAZIONI = 'Sport > Liste Canali > MPD (Nazioni)';
+            const nazione = sezione === SEZIONE_NAZIONI ? campo('Dettaglio Nazione') : '';
             if (!sezione) return;
 
             const etichette = [
