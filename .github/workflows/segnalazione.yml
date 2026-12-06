@@ -36,6 +36,7 @@ jobs:
             const etichette = [
               ['sezione non funzionante', 'd73a4a'],
               ['duplicata', 'cfd3d7'],
+              ['in lavorazione', '0288d1'],
             ];
             for (const [name, color] of etichette) {
               try {
