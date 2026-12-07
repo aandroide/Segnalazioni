@@ -60,7 +60,11 @@ async function avvia() {
     var dns = dati.filter(function (x) { return x.type === "dns"; });
     if (!dns.length) throw new Error("Nessun server DNS rilevato");
     var uno = dns[0], due = dns[1];
-    function testo(x) { return x ? (x.ip + (x.asn ? " " + x.asn : "")) : ""; }
+    function testo(x) {
+      if (!x) return "";
+      var nome = (x.asn || "").replace(/^AS\d+\s*/, "").trim();
+      return nome ? nome + " (" + x.ip + ")" : x.ip;
+    }
     var d1 = testo(uno), d2 = testo(due);
     var paese = uno.country_name || uno.country || "";
     document.getElementById("r-dns1").textContent = d1;
