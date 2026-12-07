@@ -37,6 +37,7 @@ jobs:
               ['sezione non funzionante', 'd73a4a'],
               ['duplicata', 'cfd3d7'],
               ['in lavorazione', '0288d1'],
+              ['dns del provider', 'fbca04'],
             ];
             for (const [name, color] of etichette) {
               try {
@@ -55,6 +56,35 @@ jobs:
               issue_number: issue.number,
               labels: ['sezione non funzionante'],
             });
+
+            // DNS del provider: se i DNS dichiarati sono quelli dell'operatore (e non quelli
+            // suggeriti dalla wiki) la segnalazione si chiude subito, spiegando il motivo.
+            const dnsDichiarati = (campo('DNS 1') + ' ' + campo('DNS 2')).toLowerCase();
+            const SUGGERITI = /cloudflare|opendns|cisco|\b1\.1\.1\.1\b|\b1\.0\.0\.1\b|\b208\.67\.22[02]\.22[02]\b|\b208\.67\.220\.220\b/;
+            const OPERATORI = /telecom|\btim\b|vodafone|wind|\btre\b|fastweb|iliad|tiscali|poste|eolo|linkem|sky wifi|opnet|dns del provider|dns dell.?operatore|dns del gestore|\bprovider\b|operatore|automatic|predefinit|default/;
+            if (dnsDichiarati.trim() && !SUGGERITI.test(dnsDichiarati) && OPERATORI.test(dnsDichiarati)) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: 'Segnalazione chiusa automaticamente: dai DNS indicati risulta che stai usando quelli del tuo operatore. I DNS degli operatori bloccano alcuni siti, e per questo una sezione puo risultare non raggiungibile anche se l\'addon funziona.\n\nImposta i DNS suggeriti (Cloudflare o OpenDNS) seguendo la guida DNS della wiki, menu Guide, voce DNS. Poi rifai il test su https://dnsleaktest.com con Extended test: deve comparire il nome dei DNS che hai impostato. Se dopo il cambio la sezione continua a non funzionare, apri una nuova segnalazione con i nuovi DNS.',
+              });
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: ['dns del provider'],
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                title: `[Segnalazione] ${sezione}`,
+                state: 'closed',
+                state_reason: 'not_planned',
+              });
+              return;
+            }
 
             const chiave = nazione ? `${sezione} > ${nazione}` : sezione;
             const titolo = `[Segnalazione] ${chiave}`;
