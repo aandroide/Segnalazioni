@@ -44,7 +44,7 @@ apri.addEventListener("click", function (ev) {
   if (!pronto) {
     ev.preventDefault();
     stato.className = "err";
-    stato.textContent = "Prima di aprire la segnalazione devi fare il test DNS. Tocca Avvia il test.";
+    stato.textContent = "Prima di aprire la segnalazione devi fare il test DNS con i DNS suggeriti dalla wiki. Tocca Avvia il test.";
     document.getElementById("avvia").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 });
@@ -106,8 +106,14 @@ async function avvia() {
     apri.href = "https://github.com/" + REPO + "/issues/new?" + q;
     apri.removeAttribute("target");
     apri.target = "_blank";
-    pronto = true;
-    stato.textContent = "Test completato.";
+    var conforme = !!(m && (m === "13335" || m === "36692"));
+    pronto = conforme;
+    if (conforme) {
+      stato.textContent = "Test completato.";
+    } else {
+      stato.className = "err";
+      stato.textContent = "Stai usando DNS non suggeriti dalla wiki (Cloudflare o OpenDNS). Impostali seguendo la guida DNS della wiki, rifai il test e poi apri la segnalazione. Senza i DNS suggeriti la segnalazione non si puo inviare.";
+    }
   } catch (e) {
     stato.className = "err";
     stato.textContent = "Il test non e riuscito: " + e.message + ". Fai il test su dnsleaktest.com e scrivi i risultati a mano nel modulo.";
