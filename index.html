@@ -28,6 +28,7 @@ pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height:
   <div class="row"><span>DNS 2</span><span id="r-dns2"></span></div>
   <div class="row"><span>Nazione</span><span id="r-paese"></span></div>
 </div>
+<p id="nota" class="hide" style="font-size:.85rem;opacity:.75"></p>
 <a id="apri" class="btn hide" href="#" target="_blank" rel="noopener">Apri la segnalazione</a>
 <details class="box"><summary>Dettagli tecnici</summary><pre id="debug"></pre></details>
 <script>
@@ -60,17 +61,35 @@ async function avvia() {
     var dns = dati.filter(function (x) { return x.type === "dns"; });
     if (!dns.length) throw new Error("Nessun server DNS rilevato");
     var uno = dns[0], due = dns[1];
+    var NOTI = {
+      "13335": ["Cloudflare 1.1.1.1", "Cloudflare 1.0.0.1"],
+      "36692": ["OpenDNS 208.67.222.222", "OpenDNS 208.67.220.220"],
+      "15169": ["Google 8.8.8.8", "Google 8.8.4.4"]
+    };
     function testo(x) {
       if (!x) return "";
       var nome = (x.asn || "").replace(/^AS\d+\s*/, "").trim();
       return nome ? nome + " (" + x.ip + ")" : x.ip;
     }
-    var d1 = testo(uno), d2 = testo(due);
+    var m = ((uno.asn || "").match(/^AS(\d+)/) || [])[1];
+    var d1, d2, nota;
+    if (m && NOTI[m]) {
+      d1 = NOTI[m][0];
+      d2 = NOTI[m][1];
+      nota = "Provider riconosciuto. Gli indirizzi mostrati sono quelli abituali del provider: il test non puo leggere quelli impostati sul dispositivo. Server visto dal test: " + testo(uno) + ".";
+    } else {
+      d1 = testo(uno);
+      d2 = testo(due);
+      nota = "Provider non riconosciuto: sono mostrati i server visti dal test.";
+    }
     var paese = uno.country_name || uno.country || "";
     document.getElementById("r-dns1").textContent = d1;
     document.getElementById("r-dns2").textContent = d2 || "non presente";
     document.getElementById("r-paese").textContent = paese;
     document.getElementById("risultato").classList.remove("hide");
+    var n = document.getElementById("nota");
+    n.textContent = nota;
+    n.classList.remove("hide");
     var q = "template=" + encodeURIComponent(TEMPLATE) + "&dns1=" + encodeURIComponent(d1) + "&dns2=" + encodeURIComponent(d2) + "&paese_dns=" + encodeURIComponent(paese);
     var a = document.getElementById("apri");
     a.href = "https://github.com/" + REPO + "/issues/new?" + q;
