@@ -109,6 +109,7 @@ async function avvia() {
     apri.target = "_blank";
     var conforme = !!(m && (m === "13335" || m === "36692"));
     pronto = conforme;
+    if (!conforme) apri.href = "#";
     if (conforme) {
       stato.textContent = "DNS a posto: puoi aprire la segnalazione.";
     } else {
