@@ -22,14 +22,14 @@ pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height:
 <h1>Prima di segnalare, controlla i tuoi DNS</h1>
 <p>Il test dura pochi secondi. Il risultato viene copiato nella segnalazione.</p>
 <button id="avvia" type="button">Avvia il test</button>
-<p id="stato"></p>
+<p id="stato" role="status"></p>
 <div id="risultato" class="box hide">
   <div class="row"><span>DNS 1</span><span id="r-dns1"></span></div>
   <div class="row"><span>DNS 2</span><span id="r-dns2"></span></div>
   <div class="row"><span>Nazione</span><span id="r-paese"></span></div>
 </div>
 <p id="nota" class="hide" style="font-size:.85rem;opacity:.75"></p>
-<a id="apri" class="btn hide" href="#" target="_blank" rel="noopener">Apri la segnalazione</a>
+<a id="apri" class="btn" href="#" target="_blank" rel="noopener">Apri la segnalazione</a>
 <details class="box"><summary>Dettagli tecnici</summary><pre id="debug"></pre></details>
 <script>
 var REPO = "aandroide/Segnalazioni-";
@@ -37,6 +37,16 @@ var TEMPLATE = "segnalazione.yml";
 var API = "https://bash.ws";
 var stato = document.getElementById("stato");
 var debug = document.getElementById("debug");
+var apri = document.getElementById("apri");
+var pronto = false;
+apri.addEventListener("click", function (ev) {
+  if (!pronto) {
+    ev.preventDefault();
+    stato.className = "err";
+    stato.textContent = "Prima di aprire la segnalazione devi fare il test DNS. Tocca Avvia il test.";
+    document.getElementById("avvia").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+});
 
 function log(t) { debug.textContent += t + "\n"; }
 function attendi(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -45,6 +55,7 @@ async function avvia() {
   var btn = document.getElementById("avvia");
   btn.disabled = true;
   stato.className = "";
+  pronto = false;
   stato.textContent = "Test in corso...";
   debug.textContent = "";
   try {
@@ -91,14 +102,17 @@ async function avvia() {
     n.textContent = nota;
     n.classList.remove("hide");
     var q = "template=" + encodeURIComponent(TEMPLATE) + "&dns1=" + encodeURIComponent(d1) + "&dns2=" + encodeURIComponent(d2) + "&paese_dns=" + encodeURIComponent(paese);
-    var a = document.getElementById("apri");
-    a.href = "https://github.com/" + REPO + "/issues/new?" + q;
-    a.classList.remove("hide");
+    apri.href = "https://github.com/" + REPO + "/issues/new?" + q;
+    apri.removeAttribute("target");
+    apri.target = "_blank";
+    pronto = true;
     stato.textContent = "Test completato.";
   } catch (e) {
     stato.className = "err";
     stato.textContent = "Il test non e riuscito: " + e.message + ". Fai il test su dnsleaktest.com e scrivi i risultati a mano nel modulo.";
     log("errore: " + e.message);
+    apri.href = "https://github.com/" + REPO + "/issues/new?template=" + encodeURIComponent(TEMPLATE);
+    pronto = true;
   }
   btn.disabled = false;
 }
