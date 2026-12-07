@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segnalazioni attive</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 800px; margin: 0 auto; padding: 16px; background: #121212; color: #fff; }
+h1 { font-size: 1.25rem; }
+.tw { width: 100%; overflow-x: auto; margin-bottom: 20px; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; text-align: left; background: #1e1e1e; }
+th, td { padding: 10px; border-bottom: 1px solid #333; font-size: 14px; }
+th { background: #333; white-space: nowrap; }
+a { color: #8ab4f8; }
+.b { padding: 3px 8px; border-radius: 4px; font-weight: bold; display: inline-block; }
+@media (max-width: 600px) { th, td { padding: 8px 6px; font-size: 12px; } }
+</style>
+</head>
+<body>
+<h1>Segnalazioni attive</h1>
+<div class="tw">
+<table>
+<thead><tr><th>Data</th><th>Sezione</th><th>Contenuto</th><th>Problema</th><th>Segnalato da</th><th>Stato</th></tr></thead>
+<tbody id="tab"><tr><td colspan="6" style="text-align:center;padding:15px">Caricamento in corso...</td></tr></tbody>
+</table>
+</div>
+<p><a href="./">Torna al test DNS</a></p>
+<script>
+(function () {
+  var REPO = "aandroide/Segnalazioni";
+  var tab = document.getElementById("tab");
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function leggi(etichetta) {
+    var api = "https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100&labels=" + encodeURIComponent(etichetta);
+    return fetch(api, { cache: "no-cache", headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (l) { if (!Array.isArray(l)) throw new Error("risposta non valida"); return l; });
+  }
+  Promise.all([leggi("sezione non funzionante"), leggi("in lavorazione")])
+    .then(function (liste) {
+      var viste = {}, lista = [];
+      liste[0].concat(liste[1]).forEach(function (i) {
+        if (i.pull_request || viste[i.number]) return;
+        viste[i.number] = true;
+        lista.push(i);
+      });
+      lista.sort(function (a, b) { return b.number - a.number; });
+      if (!lista.length) {
+        tab.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#4caf50;font-weight:bold;background:#1b3e20;padding:15px">Nessuna segnalazione aperta al momento.</td></tr>';
+        return;
+      }
+      tab.innerHTML = "";
+      lista.forEach(function (i) {
+        var t = (i.title || "").replace(/^\[Segnalazione\]\s*/, "");
+        var p = t.split(" > ");
+        var lav = (i.labels || []).some(function (l) { return l.name === "in lavorazione"; });
+        var stile = lav ? "background:#0288d1;color:#fff" : "background:#d32f2f;color:#fff";
+        tab.innerHTML += "<tr><td>" + esc(new Date(i.created_at).toLocaleDateString("it-IT")) + "</td>" +
+          '<td><span class="b" style="background:#444;font-weight:normal">' + esc(p.slice(0, 2).join(" > ")) + "</span></td>" +
+          "<td><strong>" + esc(p.slice(2).join(" > ") || p[1] || "") + "</strong></td>" +
+          "<td>INTERA sezione offline</td>" +
+          '<td><a href="' + esc(i.html_url) + '" target="_blank" rel="noopener">' + esc(i.user && i.user.login) + "</a></td>" +
+          '<td><span class="b" style="' + stile + '">' + (lav ? "In lavorazione" : "Offline") + "</span></td></tr>";
+      });
+    })
+    .catch(function () {
+      tab.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#ff5252;padding:15px">Impossibile caricare l\'elenco. Riprova piu tardi.</td></tr>';
+    });
+})();
+</script>
+</body>
+</html>
