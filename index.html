@@ -20,8 +20,8 @@ pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; max-height:
 </head>
 <body>
 <h1>Prima di segnalare, controlla i tuoi DNS</h1>
-<p>Il test dura pochi secondi. Il risultato viene copiato nella segnalazione.</p>
-<button id="avvia" type="button">Avvia il test</button>
+<p>Il controllo parte da solo e dura pochi secondi. Se i DNS sono a posto puoi aprire la segnalazione, con i dati gia compilati.</p>
+<button id="avvia" type="button">Rifai il test</button>
 <p id="stato" role="status"></p>
 <div id="risultato" class="box hide">
   <div class="row"><span>DNS 1</span><span id="r-dns1"></span></div>
@@ -44,7 +44,7 @@ apri.addEventListener("click", function (ev) {
   if (!pronto) {
     ev.preventDefault();
     stato.className = "err";
-    stato.textContent = "Prima di aprire la segnalazione devi fare il test DNS con i DNS suggeriti dalla wiki. Tocca Avvia il test.";
+    stato.textContent = stato.dataset.blocco || "Controllo dei DNS in corso, attendi qualche secondo.";
     document.getElementById("avvia").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 });
@@ -57,7 +57,8 @@ async function avvia() {
   btn.disabled = true;
   stato.className = "";
   pronto = false;
-  stato.textContent = "Test in corso...";
+  stato.dataset.blocco = "";
+  stato.textContent = "Controllo dei DNS in corso...";
   debug.textContent = "";
   try {
     var id = (await (await fetch(API + "/id", { cache: "no-store" })).text()).trim();
@@ -109,10 +110,12 @@ async function avvia() {
     var conforme = !!(m && (m === "13335" || m === "36692"));
     pronto = conforme;
     if (conforme) {
-      stato.textContent = "Test completato.";
+      stato.textContent = "DNS a posto: puoi aprire la segnalazione.";
     } else {
       stato.className = "err";
-      stato.textContent = "Stai usando DNS non suggeriti dalla wiki (Cloudflare o OpenDNS). Impostali seguendo la guida DNS della wiki, rifai il test e poi apri la segnalazione. Senza i DNS suggeriti la segnalazione non si puo inviare.";
+      var chi = (uno.asn || "").replace(/^AS\d+\s*/, "").trim() || uno.ip;
+      stato.dataset.blocco = "Non puoi aprire la segnalazione: i tuoi DNS risultano di " + chi + " e non quelli suggeriti dalla wiki (Cloudflare o OpenDNS). Con altri DNS alcuni siti vengono bloccati e le sezioni possono sembrare non funzionanti anche se l'addon funziona. Imposta i DNS suggeriti seguendo la guida DNS della wiki (menu Guide, voce DNS), poi tocca Rifai il test.";
+      stato.textContent = stato.dataset.blocco;
     }
   } catch (e) {
     stato.className = "err";
@@ -124,6 +127,7 @@ async function avvia() {
   btn.disabled = false;
 }
 document.getElementById("avvia").addEventListener("click", avvia);
+avvia();
 </script>
 </body>
 </html>
