@@ -53,12 +53,12 @@ body:
       label: Sezione (Categoria, Sotto-Categoria, Contenuto)
       description: Scegli la voce esatta che non funziona
       options:
-        - "Sport > Live Eventi > Lista 1 (Daddy)"
-        - "Sport > Live Eventi > Lista 2 (Platin - Ace)"
-        - "Sport > Live Eventi > Lista 3 (Sportzonline)"
-        - "Sport > Live Eventi > Lista 4 (SportzX)"
-        - "Sport > Live Eventi > Lista 5 (Futlibre)"
-        - "Sport > Live Eventi > Lista 6 (Live Tv)"
+        - "Sport > Lista Eventi > Lista 1 (Daddy)"
+        - "Sport > Lista Eventi > Lista 2 (Platin - Ace)"
+        - "Sport > Lista Eventi > Lista 3 (Sportzonline)"
+        - "Sport > Lista Eventi > Lista 4 (SportzX)"
+        - "Sport > Lista Eventi > Lista 5 (Futlibre)"
+        - "Sport > Lista Eventi > Lista 6 (Live Tv)"
         - "Sport > Liste Canali > MPD (Nazioni)"
         - "Sport > Liste Canali > MPD (All)"
         - "Sport > Liste Canali > Sky (M3U8)"
@@ -78,12 +78,10 @@ body:
         - "Sport > Sport Replay > Soccer Replay"
         - "Sport > Sport Replay > Motor Sport Replay"
         - "Sport > Sport Replay > NBA Replay"
-        - "Sport > Sport Replay > WNBA Replay"
-        - "Sport > Sport Replay > Eurolegue Replay"
-        - "Sport > Sport Replay > NFL Condensed Replay"
+        - "Sport > Sport Replay > NFL Replay"
+        - "Sport > Sport Replay > MLB Replay"
         - "Sport > Sport Replay > UFC Replay"
-        - "Sport > Sport Replay > Tennis Replay"
-        - "Sport > Sport Replay > WWE Replay"
+        - "Sport > Sport Replay > FEDERMOTOTV"
         - "Live > Italy DVB"
         - "Live > Italy Regionals"
         - "Live > Italy Sprts"
@@ -91,9 +89,9 @@ body:
         - "Live > Ita Estero (Vpn CH)"
         - "Live > Europe Tv"
         - "Live > Internationals"
-        - "Live > World Ita"
+        - "Live > World FTA"
         - "Live > Mesiaset Play"
-        - "Live > Samsung Tv"
+        - "Live > Rakuten Tv"
         - "Live > Samsung Tv Plus"
         - "Live > LG Tv"
         - "Live > Canali Tvtap (SD)"
@@ -102,15 +100,8 @@ body:
         - "Live > News"
         - "Live > World Webcam"
         - "On Demand > Movie Club > Sala 1"
-        - "On Demand > Movie Club > K-Drama"
         - "On Demand > Movie Club > Vod Iptv 1"
-        - "On Demand > Movie Club > Vod Iptv 2"
-        - "On Demand > Anime & Cartoon"
-        - "On Demand > Old Tv"
-        - "On Demand > Doctor Who"
         - "On Demand > Raiplay"
-        - "On Demand > Pluto Tv"
-        - "On Demand > Federmoto Tv"
         - "On Demand > MandraTube"
         - "Radio > Nazionali"
         - "Radio > Regionali"
@@ -158,7 +149,7 @@ body:
     attributes:
       label: Tipo di Problema
       options:
-        - "INTERA sezione offline (NON singolo link)"
+        - "INTERA sezione non funzionante (NON singolo link)"
     validations:
       required: true
   - type: dropdown

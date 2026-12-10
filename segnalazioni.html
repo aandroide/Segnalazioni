@@ -36,20 +36,27 @@ a { color: #8ab4f8; }
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function leggi(etichetta) {
-    var api = "https://api.github.com/repos/" + REPO + "/issues?state=open&per_page=100&labels=" + encodeURIComponent(etichetta);
-    return fetch(api, { cache: "no-cache", headers: { "Accept": "application/vnd.github+json" } })
-      .then(function (r) { return r.json(); })
-      .then(function (l) { if (!Array.isArray(l)) throw new Error("risposta non valida"); return l; });
-  }
-  Promise.all([leggi("sezione non funzionante"), leggi("in lavorazione")])
-    .then(function (liste) {
-      var viste = {}, lista = [];
-      liste[0].concat(liste[1]).forEach(function (i) {
-        if (i.pull_request || viste[i.number]) return;
-        viste[i.number] = true;
-        lista.push(i);
-      });
+    var base = "https://api.github.com/";
+    var aperte = base + "repos/" + REPO + "/issues?state=open&per_page=100&labels=" +
+      encodeURIComponent("sezione non funzionante");
+    // Offline: segnalazioni chiuse a mano con "Close as not planned" (fonte chiusa o non gestibile).
+    // Le doppie e quelle con DNS non conformi, chiuse dal bot, restano escluse.
+    var offline = base + "search/issues?per_page=100&q=" + encodeURIComponent(
+      'repo:' + REPO + ' is:issue is:closed reason:"not planned" label:"sezione non funzionante"' +
+      ' -label:duplicata -label:"dns non conformi"');
+
+    function leggi(url) {
+      return fetch(url, { cache: "no-cache", headers: { "Accept": "application/vnd.github+json" } })
+        .then(function(res) { return res.json(); });
+    }
+
+    Promise.all([leggi(aperte), leggi(offline)])
+      .then(function(risposte) {
+        var chiuse = risposte[1] && risposte[1].items;
+        if (!Array.isArray(risposte[0]) || !Array.isArray(chiuse)) {
+          throw new Error("risposta non valida");
+        }
+        var lista = risposte[0].concat(chiuse).filter(function (i) { return !i.pull_request; });
       lista.sort(function (a, b) { return b.number - a.number; });
       if (!lista.length) {
         tab.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#4caf50;font-weight:bold;background:#1b3e20;padding:15px">Nessuna segnalazione aperta al momento.</td></tr>';
@@ -60,13 +67,15 @@ a { color: #8ab4f8; }
         var t = (i.title || "").replace(/^\[Segnalazione\]\s*/, "");
         var p = t.split(" > ");
         var lav = (i.labels || []).some(function (l) { return l.name === "in lavorazione"; });
-        var stile = lav ? "background:#0288d1;color:#fff" : "background:#d32f2f;color:#fff";
+        var stato = i.state === "closed" ? "Offline" : lav ? "In lavorazione" : "In attesa";
+        var stile = stato === "Offline" ? "background:#d32f2f;color:#fff" : stato === "In lavorazione" ? "background:#0288d1;color:#fff" : "background:#ff9800;color:#000";
+        
         tab.innerHTML += "<tr><td>" + esc(new Date(i.created_at).toLocaleDateString("it-IT")) + "</td>" +
           '<td><span class="b" style="background:#444;font-weight:normal">' + esc(p.slice(0, 2).join(" > ")) + "</span></td>" +
           "<td><strong>" + esc(p.slice(2).join(" > ") || p[1] || "") + "</strong></td>" +
-          "<td>INTERA sezione offline</td>" +
+          "<td>INTERA sezione non funzionante</td>" +
           '<td><a href="' + esc(i.html_url) + '" target="_blank" rel="noopener">' + esc(i.user && i.user.login) + "</a></td>" +
-          '<td><span class="b" style="' + stile + '">' + (lav ? "In lavorazione" : "Offline") + "</span></td></tr>";
+          '<td><span class="b" style="' + stile + '">' + stato + "</span></td></tr>";
       });
     })
     .catch(function () {
